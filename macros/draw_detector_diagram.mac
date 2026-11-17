@@ -1,0 +1,38 @@
+# Unlabelled geometry diagram for slides (add labels afterwards): bus hull, payload sphere, Panel A (downstream, +x) and
+# Panel B (transverse, +z), plus a fan of AP9 proton directions converging on the hull hit point (-R, 0, 0).
+# Run interactively after vis.mac (it starts automatically with ./sim):
+#   /control/execute draw_detector_diagram.mac
+# Coordinates precomputed (macros can't do trig); they match PMDetectorConstruction / PMPrimaryGenerator
+# defaults (R = 750 mm, panels' near faces 1.75 m from the origin). Re-derive if those change.
+#
+# Proton fan: pitch 65/90/115 deg from B (+z, the bus axis) x gyrophase -60/0/+60 deg, drawn 0.9 m long.
+# AP9 at 1000 km gives pitch ~60-120 deg (loss cone below 60) and the gun uses gyrophase -90..+90 deg.
+
+/vis/viewer/set/autoRefresh false
+# fresh scene: drops the axes and trajectories that vis.mac adds
+/vis/drawVolume
+/vis/viewer/set/style surface
+/vis/viewer/set/background white
+
+# ---------------- AP9 proton fan ----------------
+/vis/set/colour 0.2 0.65 0.3
+/vis/set/lineWidth 3
+/vis/scene/add/arrow -1158 706 -380 -757 12 -6 mm
+/vis/scene/add/arrow -1566 0 -380 -764 0 -6 mm
+/vis/scene/add/arrow -1158 -706 -380 -757 -12 -6 mm
+/vis/scene/add/arrow -1200 779 0 -758 13 0 mm
+/vis/scene/add/arrow -1650 0 0 -765 0 0 mm
+/vis/scene/add/arrow -1200 -779 0 -758 -13 0 mm
+/vis/scene/add/arrow -1158 706 380 -757 12 6 mm
+/vis/scene/add/arrow -1566 0 380 -764 0 6 mm
+/vis/scene/add/arrow -1158 -706 380 -757 -12 6 mm
+
+# ---------------- View ----------------
+# from above, on the proton (-x) side; tweak with the mouse, then export
+/vis/set/colour
+/vis/set/lineWidth
+/vis/viewer/set/upVector 0 1 0
+/vis/viewer/set/viewpointVector -0.6 0.7 -0.5
+/vis/viewer/set/autoRefresh true
+# save the current view (OGL), or take a screenshot
+# /vis/ogl/export detector_diagram.png

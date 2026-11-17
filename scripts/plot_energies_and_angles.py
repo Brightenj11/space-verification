@@ -1,4 +1,5 @@
 import glob
+import os
 import re
 import matplotlib.pyplot as plt
 import plot_style  # noqa: F401  (shared font sizes)
@@ -48,7 +49,8 @@ def plot_multi_angle_flux(
     time where every plotted series has its highest simultaneous flux (i.e. all target
     energies/angles are "on" together), rather than just the single tallest peak.
     """
-    files = glob.glob(file_pattern)
+    # resolve relative patterns against this script's folder, so it works from any cwd
+    files = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), file_pattern))
 
     if not files:
         print(f"No files matched pattern: {file_pattern}")
@@ -168,7 +170,7 @@ def plot_multi_angle_flux(
     plt.show()
 
 
-plot_multi_angle_flux("*.txt", target_energies=["100", "10"], target_angles=["70", "90"])
+plot_multi_angle_flux("*.txt", target_energies=["100.00 MeV", "10.00 MeV"], target_angles=["70", "90"])
 
 
 
@@ -177,6 +179,7 @@ plot_multi_angle_flux(
     target_energies=["100.00 MeV", "300.00 MeV"],
     target_angles=["70", "90"],
     auto_zoom=True,
+    zoom_window=30,  # minutes either side of the peak; one belt pass is ~30 min wide
     ymin=1e-3
 )
 

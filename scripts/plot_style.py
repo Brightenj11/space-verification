@@ -1,12 +1,13 @@
 """Shared font sizes so every figure matches the pitch/energy heatmap. `import plot_style` before plotting."""
 import matplotlib.pyplot as plt
 
-FS = 12  # ticks, legend, annotations; titles and axis labels are FS + 4
+FS = 14  # ticks, legend, annotations
+LABEL_FS = 16  # titles and axis labels
 
 plt.rcParams.update({
     "font.size": FS,
-    "axes.titlesize": FS + 4,
-    "axes.labelsize": FS + 4,
+    "axes.titlesize": LABEL_FS,
+    "axes.labelsize": LABEL_FS,
     "xtick.labelsize": FS,
     "ytick.labelsize": FS,
     "legend.fontsize": FS,

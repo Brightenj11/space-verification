@@ -48,12 +48,19 @@ def load_energies(spec: str, panel: str | None = None):
 
 
 def histogram(label, n_events, energies, bin_edges, normalize=True):
-    """Counts per bin; with normalize, divided by the first (lowest-energy) bin so curves compare by shape."""
+    """Counts per bin with sqrt(N) errors; with normalize, divided by the first (lowest-energy) bin so curves
+    compare by shape (error then adds that bin's and the first bin's sqrt(N) in quadrature; the first bin is exactly 1)."""
     counts, _ = np.histogram(energies, bins=bin_edges)
     centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
     keep = counts > 0
-    ys = counts / counts[0] if normalize else counts
-    return label, n_events, centers[keep], ys[keep]
+    c = counts.astype(float)
+    if normalize:
+        ys = c / c[0]
+        rel0 = np.r_[0.0, np.full(len(c) - 1, 1 / c[0])]  # first bin divided by itself has no error
+        errs = ys * np.sqrt(np.divide(1, c, out=np.zeros_like(c), where=c > 0) + rel0)
+    else:
+        ys, errs = c, np.sqrt(c)
+    return label, n_events, centers[keep], ys[keep], errs[keep]
 
 
 def plot_ratio(raw, bin_edges, args) -> None:
@@ -151,26 +158,26 @@ def main() -> None:
         return
     curves = [histogram(*r, bin_edges, not args.counts) for r in raw]
     refs = [histogram(*r, bin_edges, not args.counts) for r in raw_refs]
-    full_events = max(n for _, n, _, _ in curves)
+    full_events = max(n for _, n, _, _, _ in curves)
 
     fig, ax = plt.subplots(figsize=(7.2, 6.4))
-    for label, n_events, xs, ys in curves:
+    for label, n_events, xs, ys, errs in curves:
         color = COLORS.get(label, "black")
         name = label if n_events >= full_events else f"{label} ({n_events} evt, partial)"
-        # Dashed line carries the legend entry; dots are drawn separately so the legend shows only the line.
+        # Dashed line carries the legend entry; dots + sqrt(N) bars are drawn separately so the legend shows only the line.
         ax.plot(xs, ys, "--", color=color, lw=2, alpha=0.7, label=name)
-        ax.plot(xs, ys, "o", color=color, ms=8)
+        ax.errorbar(xs, ys, yerr=errs, fmt="o", color=color, ms=8, capsize=3, elinewidth=1.2)
 
     ax.set_yscale("log")
     ax.set_xlim(-0.5, e_max + 0.5)
     ax.set_xlabel("Neutron Energy (MeV)")
-    ax.set_ylabel(f"Counts per {bw:g} MeV bin ({full_events:,} protons)" if args.counts
+    ax.set_ylabel(f"Counts per {bw:g} MeV bin" if args.counts
                   else "Relative Counts (E≈0 normalized)")
     ax.set_title(f"{args.panel.title()} Panel Neutron Energy Spectrum" if args.panel
                  else "Escaping Neutron Energy Spectrum")
     ax.grid(True, color="#e5e5e5")
     ax.set_axisbelow(True)
-    for label, _, xs, ys in refs:
+    for label, _, xs, ys, _ in refs:
         color = REF_COLORS.get(label, "dimgray")
         ax.plot(xs, ys, "-", color=color, lw=1.5, alpha=0.8, label=f"{label} (old)")
         ax.plot(xs, ys, "s", color=color, ms=6, mfc="none", mew=1.5)

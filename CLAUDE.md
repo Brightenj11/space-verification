@@ -14,6 +14,12 @@ simulation is a test problem for that broader goal: proving out (in simulation) 
 signal is separable from background is a prerequisite to designing and flying an actual
 detection satellite, and being first to demonstrate detection is the point.
 
+A detector sees the payload's neutrons mixed with neutrons from the bus hull (trapped protons
+spalling the hull), and the hull's contribution does not depend on the payload. The core problem is
+separating the payload signal from the hull background: finding observables (spectrum shape,
+timing, multiplicity, direction) where SNM differs from a non-SNM payload even after the hull
+neutrons are added in. In the ntuples, birthRegion 4 = payload and 1 = hull.
+
 The main background source is the Van Allen belt trapped protons, and AP9 shows they are strongly
 directional: the flux depends on pitch angle relative to the local magnetic field. At 1000 km it is
 close to zero below ~60° (loss cone) and peaks at 90°. The energy spectrum also changes with pitch
@@ -89,6 +95,12 @@ files (see each script's docstring for its CLI).
 
 ## Conventions
 
+- Runs that differ only in payload intentionally share the same random seed (Geant4 default; nothing
+  sets one, and the `seed1` filename tag is just a label). Event i therefore follows the same proton
+  through the hull in every run, so a comparison isolates what swapping the payload does to the same
+  protons. Keep it that way. Comparisons between materials are paired: estimate their uncertainty
+  per event, joined on `eventID` (e.g. bootstrap over eventIDs), not by adding independent √N errors
+  in quadrature, which overstates the error.
 - Energies in MeV (kinetic), times in ns (Geant4 global time), counts as integers.
 - `/det/...` geometry/material changes must happen before `/run/initialize`.
 - When adding a new tallied quantity, it needs a matching column defined in both

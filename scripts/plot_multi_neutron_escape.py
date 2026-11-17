@@ -33,11 +33,12 @@ REF_COLORS = {  # darker shade of each material for the old/reference runs
 }
 
 
-def survival_curve(n_escaped: np.ndarray, n_max: int) -> tuple[np.ndarray, np.ndarray]:
+def survival_curve(n_escaped: np.ndarray, n_max: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """P(>= n) for n = 0..n_max, with sqrt(N) errors: sqrt(events with >= n) / total events."""
     total = len(n_escaped)
     ns = np.arange(0, n_max + 1)
-    probs = np.array([(n_escaped >= n).sum() / total for n in ns])
-    return ns, probs
+    k = np.array([(n_escaped >= n).sum() for n in ns])
+    return ns, k / total, np.sqrt(k) / total
 
 
 def build_curve(spec: str, panel: str | None = None):
@@ -48,9 +49,9 @@ def build_curve(spec: str, panel: str | None = None):
         if column not in f["Events"]:
             column = {"nHitDownstream": "nHitSide", "nHitTransverse": "nHitEnd"}[column]
         n_escaped = f["Events"][column].array(library="np")
-    ns, probs = survival_curve(n_escaped, int(n_escaped.max()))
+    ns, probs, errs = survival_curve(n_escaped, int(n_escaped.max()))
     keep = probs > 0
-    return label, len(n_escaped), ns[keep], probs[keep]
+    return label, len(n_escaped), ns[keep], probs[keep], errs[keep]
 
 
 def main() -> None:
@@ -65,16 +66,17 @@ def main() -> None:
 
     curves = [build_curve(spec, args.panel) for spec in args.files]
     refs = [build_curve(spec, args.panel) for spec in args.ref]
-    full_events = max(n for _, n, _, _ in curves)
-    n_max = max(ns.max() for _, _, ns, _ in curves + refs)
+    full_events = max(n for _, n, _, _, _ in curves)
+    n_max = max(ns.max() for _, _, ns, _, _ in curves + refs)
 
     fig, ax = plt.subplots(figsize=(7.2, 6.4))
-    for label, n_events, ns, probs in curves:
+    for label, n_events, ns, probs, errs in curves:
         color = COLORS.get(label, "black")
         name = label if n_events >= full_events else f"{label} ({n_events} evt, partial)"
-        # Dashed line carries the legend entry; dots are drawn separately so the legend shows only the line.
+        # Dashed line carries the legend entry; dots + sqrt(N) bars are drawn separately so the legend shows only the line.
         ax.plot(ns, probs, "--", color=color, lw=2, alpha=0.7, label=name)
-        ax.plot(ns, probs, "o", color=color, ms=8)
+        # ponytail: a single-event point's lower bar reaches 0, which a log axis can't draw; it runs off the bottom.
+        ax.errorbar(ns, probs, yerr=errs, fmt="o", color=color, ms=8, capsize=3, elinewidth=1.2)
 
     ax.set_yscale("log")
     # Floor just under one event (1/N), so single-event tail points stay on the plot.
@@ -88,7 +90,7 @@ def main() -> None:
                  else "Probability of Multi-Neutron Escapes")
     ax.grid(True, color="#e5e5e5")
     ax.set_axisbelow(True)
-    for label, _, xs, ys in refs:
+    for label, _, xs, ys, _ in refs:
         color = REF_COLORS.get(label, "dimgray")
         ax.plot(xs, ys, "-", color=color, lw=1.5, alpha=0.8, label=f"{label} (old)")
         ax.plot(xs, ys, "s", color=color, ms=6, mfc="none", mew=1.5)
