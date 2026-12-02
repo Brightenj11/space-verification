@@ -125,7 +125,7 @@ def plot_multi_angle_flux(
             peak_time = loaded[0][0][loaded[0][1]].iloc[peak_idx]
             xlim = (peak_time - zoom_window, peak_time + zoom_window)
 
-    fig, ax = plt.subplots(figsize=(14, 6))
+    fig, ax = plt.subplots(figsize=(16, 8))
 
     for df, time_col, flux_cols, angle_label, angle_color in loaded:
         for idx, col_name in enumerate(flux_cols):
@@ -154,7 +154,7 @@ def plot_multi_angle_flux(
                 label=label,
                 color=angle_color,
                 linestyle=ls,
-                linewidth=1.5,
+                linewidth=3.5,
             )
 
     ax.set_xlabel("Time (min)")
@@ -170,17 +170,17 @@ def plot_multi_angle_flux(
     plt.show()
 
 
-plot_multi_angle_flux("*.txt", target_energies=["100.00 MeV", "10.00 MeV"], target_angles=["70", "90"])
+plot_multi_angle_flux("*.txt", target_energies=["100.00 MeV", "10.00 MeV"], target_angles=["70", "90"], ymin=1e-0)
 
 
 
 plot_multi_angle_flux(
     "*.txt",
-    target_energies=["100.00 MeV", "300.00 MeV"],
+    target_energies=["100.00 MeV", "10.00 MeV"],
     target_angles=["70", "90"],
     auto_zoom=True,
-    zoom_window=30,  # minutes either side of the peak; one belt pass is ~30 min wide
-    ymin=1e-3
+    zoom_window=25,  # minutes either side of the peak; one belt pass is ~30 min wide
+    ymin=1e-2
 )
 
 """ 

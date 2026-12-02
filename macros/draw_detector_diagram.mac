@@ -5,34 +5,34 @@
 # Coordinates precomputed (macros can't do trig); they match PMDetectorConstruction / PMPrimaryGenerator
 # defaults (R = 750 mm, panels' near faces 1.75 m from the origin). Re-derive if those change.
 #
-# Proton fan: pitch 65/90/115 deg from B (+z, the bus axis) x gyrophase -60/0/+60 deg, drawn 0.9 m long.
-# AP9 at 1000 km gives pitch ~60-120 deg (loss cone below 60) and the gun uses gyrophase -90..+90 deg.
+# Proton fan: pitch 65/90/115 deg from B (+z, the bus axis), gyrophase fixed at 0 so the fan lies flat in the
+# x-z plane and shows only the pitch-angle spread. Drawn 0.9 m long.
+# AP9 at 1000 km gives pitch ~60-120 deg (loss cone below 60).
 
 /vis/viewer/set/autoRefresh false
 # fresh scene: drops the axes and trajectories that vis.mac adds
 /vis/drawVolume
 /vis/viewer/set/style surface
 /vis/viewer/set/background white
+# smooth hull/sphere outlines (default 24 segments shows facets)
+/vis/viewer/set/lineSegmentsPerCircle 120
 
-# ---------------- AP9 proton fan ----------------
+# ---------------- AP9 proton fan (pitch 65, 90, 115) ----------------
+# plain lines, no arrowheads (they meet at the hit point, so convergence reads as direction); width in pixels
 /vis/set/colour 0.2 0.65 0.3
-/vis/set/lineWidth 3
-/vis/scene/add/arrow -1158 706 -380 -757 12 -6 mm
-/vis/scene/add/arrow -1566 0 -380 -764 0 -6 mm
-/vis/scene/add/arrow -1158 -706 -380 -757 -12 -6 mm
-/vis/scene/add/arrow -1200 779 0 -758 13 0 mm
-/vis/scene/add/arrow -1650 0 0 -765 0 0 mm
-/vis/scene/add/arrow -1200 -779 0 -758 -13 0 mm
-/vis/scene/add/arrow -1158 706 380 -757 12 6 mm
-/vis/scene/add/arrow -1566 0 380 -764 0 6 mm
-/vis/scene/add/arrow -1158 -706 380 -757 -12 6 mm
+/vis/set/lineWidth 6
+/vis/scene/add/line -1566 0 -380 -764 0 -6 mm
+/vis/scene/add/line -1650 0 0 -765 0 0 mm
+/vis/scene/add/line -1566 0 380 -764 0 6 mm
 
 # ---------------- View ----------------
-# from above, on the proton (-x) side; tweak with the mouse, then export
+# nearly face-on to the fan plane (x-z): protons (-x) come in from the top, Panel A (+x) sits below the hull,
+# B / bus axis (+z) runs horizontally with Panel B on the right. The small -x / +z tilt keeps the hull
+# reading as 3D; use 0 -1 0 for flat-on.
 /vis/set/colour
 /vis/set/lineWidth
-/vis/viewer/set/upVector 0 1 0
-/vis/viewer/set/viewpointVector -0.6 0.7 -0.5
+/vis/viewer/set/upVector -1 0 0
+/vis/viewer/set/viewpointVector -0.35 -1 0.3
 /vis/viewer/set/autoRefresh true
-# save the current view (OGL), or take a screenshot
-# /vis/ogl/export detector_diagram.png
+# save the current view (OGL) at slide resolution, or take a screenshot
+# /vis/ogl/export detector_diagram.png 3200 1600

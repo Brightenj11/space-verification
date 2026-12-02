@@ -67,8 +67,8 @@ def main():
     r = np.arange(n_e + 1)  # energy edge i sits at radius i: low energy at the center
 
     fs = plot_style.FS
-    fig, ax = plt.subplots(figsize=(8, 7), subplot_kw={"projection": "polar"})
-    cmap = plt.get_cmap("viridis").copy()
+    fig, ax = plt.subplots(figsize=(10, 8), subplot_kw={"projection": "polar"})
+    cmap = plot_style.CMAP.copy()
     cmap.set_bad("white")  # zero-probability cells (e.g. above the spectrum cut-off)
     pct = 100 * prob
     # Discrete linear bins: a stepped colorbar makes neighbouring cells easy to tell apart.
@@ -85,14 +85,14 @@ def main():
     ax.set_yticks(r)
     ax.set_yticklabels([f"{e:g}" for e in ENERGY_EDGES], fontsize=fs)
     # Energy tick labels sit along the 60 deg edge; put the axis label just outside them.
-    ax.text(np.radians(ANGLE_EDGES[0] - 14), n_e / 2, "Proton Energy (MeV)", rotation=ANGLE_EDGES[0],
-            ha="center", va="center", fontsize=fs + 4)
+    ax.text(np.radians(ANGLE_EDGES[0] - 24), n_e / 2, "Proton Energy (MeV)", rotation=ANGLE_EDGES[0],
+            ha="center", va="center", fontsize=fs + 2)
     # The title slot sits just above the arc's tick labels, so it doubles as the pitch-angle axis label.
-    ax.set_title("Pitch Angle (degrees)", fontsize=fs + 4)
+    ax.set_title(r"Pitch Angle ($^\circ$)", fontsize=fs + 2)
     ax.grid(color="white", alpha=0.3)
 
-    cbar = fig.colorbar(mesh, ax=ax, orientation="horizontal", location="bottom", shrink=0.6, pad=-0.05,
-                        ticks=levels)
+    cbar = fig.colorbar(mesh, ax=ax, orientation="horizontal", location="bottom", shrink=0.7, pad=0.02,
+                        ticks=levels[::2])  # every other edge so the labels don't collide
     cbar.set_label("Percentage of sampled protons", fontsize=fs)
     cbar.ax.tick_params(labelsize=fs)
     fig.savefig(a.out, dpi=200, bbox_inches="tight")
